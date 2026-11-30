@@ -130,8 +130,8 @@ module ARM (
         .shift_operand_in(Shift_operand),
         .Signed_imm_24_in(Signed_imm_24),
         .Dest_in(Rf_address),
-        .src1(src1_id),
-        .src2(src2_id),
+        .src1_in(src1_id),
+        .src2_in(src2_id),
 
         .WB_EN(WB_EN_exe),
         .MEM_R_EN(MEM_R_EN_exe),
@@ -146,14 +146,17 @@ module ARM (
         .Val_Rm(Val_Rm_exe),
         .shift_operand(Shift_operand_exe),
         .Signed_imm_24(Signed_imm_24_exe),
-        .Dest(Dest_exe)
+        .Dest(Dest_exe),
+        .src1(src1_fw),
+        .src2(src2_fw)
     );
 
+    wire [3:0] src1_fw, src2_fw;
     wire [1:0] sel_src1,sel_src2;
 
     Forwarding_Unit forwarding (
-    input [3:0] src1,
-    input [3:0] src2,
+    .src1(src1_fw),
+    .src2(src2_fw),
     .WB_Dest(Dest_wb),
     .WB_WB_EN(WB_EN_wb),
     .MEM_Dest(Dest_mem),

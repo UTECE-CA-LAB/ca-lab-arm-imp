@@ -7,8 +7,8 @@ module ID_Reg(
     input [11:0] shift_operand_in, 
     input [23:0] Signed_imm_24_in, 
     input [3:0] Dest_in,
-    input [3:0] src1,
-    input [3:0] src2,          
+    input [3:0] src1_in,
+    input [3:0] src2_in,          
     
     output reg WB_EN, MEM_R_EN, MEM_W_EN, B, S, C,
     output reg imm,
@@ -16,7 +16,9 @@ module ID_Reg(
     output reg [31:0] PC, Val_Rn, Val_Rm,
     output reg [11:0] shift_operand,
     output reg [23:0] Signed_imm_24,
-    output reg [3:0]  Dest
+    output reg [3:0]  Dest,
+    output [3:0] src1,
+    output [3:0] src2
 );
 
     always @(posedge clk or posedge rst) begin
@@ -35,6 +37,8 @@ module ID_Reg(
             shift_operand <= 12'b0;
             Signed_imm_24 <= 24'b0;
             Dest <= 4'b0;
+            src1_in <= 4'b0;
+            src2_in <= 4'b0;
         end
         else if (flush) begin
             WB_EN <= 1'b0;
@@ -51,6 +55,8 @@ module ID_Reg(
             shift_operand <= 12'b0;
             Signed_imm_24 <= 24'b0;
             Dest <= 4'b0;
+            src1_in <= 4'b0;
+            src2_in <= 4'b0;
         end
         else begin
             WB_EN <= WB_EN_in;
@@ -67,6 +73,8 @@ module ID_Reg(
             shift_operand <= shift_operand_in;
             Signed_imm_24 <= Signed_imm_24_in;
             Dest <= Dest_in;
+            src1 <= src1_in;
+            src2 <= src2_in;
         end
     end
     
