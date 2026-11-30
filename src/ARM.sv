@@ -1,6 +1,7 @@
 module ARM (
     input clk,
-    input rst
+    input rst,
+    input forward_en
 );
 
     wire        freeze;
@@ -129,6 +130,8 @@ module ARM (
         .shift_operand_in(Shift_operand),
         .Signed_imm_24_in(Signed_imm_24),
         .Dest_in(Rf_address),
+        .src1(src1_id),
+        .src2(src2_id),
 
         .WB_EN(WB_EN_exe),
         .MEM_R_EN(MEM_R_EN_exe),
@@ -146,13 +149,36 @@ module ARM (
         .Dest(Dest_exe)
     );
 
+    wire [1:0] sel_src1,sel_src2;
+
+    Forwarding_Unit forwarding (
+    input [3:0] src1,
+    input [3:0] src2,
+    .WB_Dest(Dest_wb),
+    .WB_WB_EN(WB_EN_wb),
+    .MEM_Dest(Dest_mem),
+    .MEM_WB_EN(MEM_W_EN_mem),
+    .forward_en(forward_en),
+    .sel_src1(sel_src1),
+    .sel_src2(sel_src2),
+    );
+
+    wire [31:0] val1, val2;
+    assign val1 = (sel_src1==2'b00) ? Val_Rn_exe:
+                  (sel_src1==2'b01) ? ALU_res_mem:
+                  (sel_src1==2'b10) ? WB_Value:
+                  Val_Rn_exe;
+    assign val2 = (sel_src2==2'b00) ? Val_Rm_exe:
+                  (sel_src2==2'b01) ? ALU_res_mem:
+                  (sel_src2==2'b10) ? WB_Value:
+                  Val_Rm_exe;
 
     EXE execute(
         .clk(clk), .rst(rst),
         .PC_in(pc_exe),
         .MEM_R_EN(MEM_R_EN_exe), .MEM_W_EN(MEM_W_EN_exe), .C(c_id_reg_out), .S(S_exe),
         .EXE_CMD(EXE_CMD_exe),
-        .Val_Rn(Val_Rn_exe), .Val_Rm(Val_Rm_exe),
+        .Val_Rn(val1), .Val_Rm(val2),
         .shift_operand(Shift_operand_exe),
         .Signed_imm_24(Signed_imm_24_exe),
         .imm(imm_exe),

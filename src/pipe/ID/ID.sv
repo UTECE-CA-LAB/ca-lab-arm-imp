@@ -6,7 +6,9 @@ module ID_Reg(
     input [31:0] PC_in, Val_Rn_in, Val_Rm_in,
     input [11:0] shift_operand_in, 
     input [23:0] Signed_imm_24_in, 
-    input [3:0] Dest_in,          
+    input [3:0] Dest_in,
+    input [3:0] src1,
+    input [3:0] src2,          
     
     output reg WB_EN, MEM_R_EN, MEM_W_EN, B, S, C,
     output reg imm,
