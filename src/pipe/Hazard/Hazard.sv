@@ -20,7 +20,7 @@ module Hazard_Detection_Unit (
         end
 
        
-        if (MEM_WB_EN) begin
+        if (MEM_WB_EN & ~forward_en) begin
             if ((src1 == MEM_Dest) || (Two_src && (src2 == MEM_Dest))) begin
                 Hazard_Detected = 1'b1;
             end
