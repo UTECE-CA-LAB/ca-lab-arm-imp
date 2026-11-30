@@ -6,6 +6,7 @@ module Hazard_Detection_Unit (
     input       EXE_WB_EN,
     input [3:0] MEM_Dest,
     input       MEM_WB_EN,
+    input       forward_en,
     output reg  Hazard_Detected
 );
     always @(*) begin

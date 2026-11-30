@@ -102,7 +102,8 @@ module ARM (
         .EXE_WB_EN(WB_EN_exe),
         .MEM_Dest(Dest_mem),
         .MEM_WB_EN(WB_EN_mem),
-        .Hazard_Detected(hazard_detected)
+        .Hazard_Detected(hazard_detected),
+        .forward_en(forward_en)
     );
 
     wire        MEM_R_EN_exe, MEM_W_EN_exe;
