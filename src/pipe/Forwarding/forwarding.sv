@@ -10,5 +10,24 @@ module Forwarding_Unit (
     output [1:0] sel_src2,
 );
 
+    always @(*) begin
+        sel_src1 = 2'b00; 
+        if (MEM_WB_EN  && (MEM_Dest == src1)) begin
+            sel_src1 = 2'b01;
+        end
+        else if (WB_WB_EN && (WB_Dest == src1)) begin
+            sel_src1 = 2'b10;
+        end
+    end
+
+    always @(*) begin
+        sel_src2 = 2'b00; 
+        if (MEM_WB_EN && (MEM_Dest == src2)) begin
+            sel_src2 = 2'b01;
+        end
+        else if (WB_WB_EN && (WB_Dest == src2)) begin
+            sel_src2 = 2'b10;
+        end
+    end
 
 endmodule
