@@ -1,7 +1,7 @@
 module ARM (
     input clk,
     input rst,
-    input forward_en
+    input forward_en = 1'b1
 );
 
     wire        freeze;
@@ -94,24 +94,27 @@ module ARM (
         .Shift_operand(Shift_operand)   
     );
 
-    Hazard_Detection_Unit hazard_unit (
-        .src1(src1_id),
-        .src2(src2_id),
-        .Two_src(SS2),
-        .EXE_Dest(Dest_exe),
-        .EXE_WB_EN(WB_EN_exe),
-        .MEM_Dest(Dest_mem),
-        .MEM_WB_EN(WB_EN_mem),
-        .Hazard_Detected(hazard_detected),
-        .forward_en(forward_en)
-    );
-
     wire        MEM_R_EN_exe, MEM_W_EN_exe;
     wire        S_exe, imm_exe;
     wire [3:0]  EXE_CMD_exe;
     wire [31:0] Val_Rn_exe, Val_Rm_exe;
     wire [11:0] Shift_operand_exe;
     wire [23:0] Signed_imm_24_exe;
+    wire [3:0]  src1_fw, src2_fw;
+    wire [1:0]  sel_src1, sel_src2;
+
+    Hazard_Detection_Unit hazard_unit (
+        .src1(src1_id),
+        .src2(src2_id),
+        .Two_src(SS2),
+        .EXE_Dest(Dest_exe),
+        .EXE_WB_EN(WB_EN_exe),
+        .EXE_MEM_R_EN(MEM_R_EN_exe),
+        .MEM_Dest(Dest_mem),
+        .MEM_WB_EN(WB_EN_mem),
+        .Hazard_Detected(hazard_detected),
+        .forward_en(forward_en)
+    );
 
     ID_Reg decode_reg (
         .clk(clk),
@@ -152,19 +155,16 @@ module ARM (
         .src2(src2_fw)
     );
 
-    wire [3:0] src1_fw, src2_fw;
-    wire [1:0] sel_src1,sel_src2;
-
     Forwarding_Unit forwarding (
-    .src1(src1_fw),
-    .src2(src2_fw),
-    .WB_Dest(Dest_wb),
-    .WB_WB_EN(WB_EN_wb),
-    .MEM_Dest(Dest_mem),
-    .MEM_WB_EN(MEM_W_EN_mem),
-    .forward_en(forward_en),
-    .sel_src1(sel_src1),
-    .sel_src2(sel_src2),
+        .src1(src1_fw),
+        .src2(src2_fw),
+        .WB_Dest(Dest_wb),
+        .WB_WB_EN(WB_EN_wb),
+        .MEM_Dest(Dest_mem),
+        .MEM_WB_EN(WB_EN_mem),
+        .forward_en(forward_en),
+        .sel_src1(sel_src1),
+        .sel_src2(sel_src2)
     );
 
     wire [31:0] val1, val2;
@@ -198,7 +198,7 @@ module ARM (
     EXE_Reg exe_reg(
         .clk(clk), .rst(rst),
         .WB_EN_in(WB_EN_exe), .MEM_R_EN_in(MEM_R_EN_exe), .MEM_W_EN_in(MEM_W_EN_exe),
-        .ALU_res_in(ALU_res_exe), .Val_Rm_in(Val_Rm_exe),
+        .ALU_res_in(ALU_res_exe), .Val_Rm_in(val2),
         .Dest_in(Dest_exe),
 
         .WB_EN(WB_EN_mem), .MEM_R_EN(MEM_R_EN_mem), .MEM_W_EN(MEM_W_EN_mem),
